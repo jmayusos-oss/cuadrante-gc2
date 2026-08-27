@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#071a36">
+<title>Cuadrante GC · Programa definitivo</title>
+<style>
+:root{--navy:#071a36;--blue:#1769e0;--bg:#f2f5f9;--card:#fff;--line:#d9e1eb;--text:#142033;--muted:#6b7789;--m:#dbeafe;--t:#ffedd5;--n:#ede9fe;--ds:#dcfce7;--df:#fee2e2;--vc:#fef3c7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+body{padding-bottom:76px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#071a36,#12325d);color:white;padding:12px 13px calc(10px + env(safe-area-inset-top));box-shadow:0 5px 20px #00112f35}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px}.logo{width:40px;height:40px;border:1px solid #ffffff45;border-radius:12px;background:#ffffff12;display:grid;place-items:center;font-weight:950}.title{display:flex;gap:9px;align-items:center;flex:1}.title h1{font-size:17px;margin:0}.title p{font-size:9px;color:#c8d6ea;margin:2px 0 0}.iconbtn{border:1px solid #ffffff30;background:#ffffff12;color:white;border-radius:10px;padding:9px;font-size:18px}
+main{padding:9px;max-width:650px;margin:auto}.card{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:9px;box-shadow:0 5px 18px #11213d0b}
+.selector{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.selector .full{grid-column:1/-1}label{font-size:9px;text-transform:uppercase;font-weight:950;color:var(--muted);display:block;margin-bottom:4px}select,input,textarea{font:inherit;width:100%;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:var(--text);padding:10px;min-height:42px}button{font:inherit;font-weight:900;border:0;cursor:pointer}.primary{background:var(--blue);color:white;border-radius:11px;padding:11px 13px}
+.info{padding:10px;font-size:10px;line-height:1.45;color:#344054;background:#f5f8ff;border-radius:12px;border:1px solid #dbe7ff;margin:0 10px 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 10px 10px}.stat{background:#f8fafc;border:1px solid #e5eaf0;border-radius:11px;padding:8px}.stat span{font-size:8px;font-weight:900;color:var(--muted)}.stat b{display:block;font-size:17px;margin-top:2px}.stat small{font-size:8px;color:var(--muted)}
+.monthbar{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:linear-gradient(135deg,var(--navy),#14355e);color:#fff;border-radius:15px 15px 0 0}.monthbar strong{font-size:14px}.monthbar small{display:block;color:#c7d5e9;font-size:9px;margin-top:2px}.mh{font-weight:950;font-size:12px}
+.days{padding:6px}.day{border:1px solid #dce3ec;border-radius:13px;margin:6px 0;background:white;overflow:hidden}.dayhead{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;background:#f8fafc;border-bottom:1px solid #e7ebf0}.date{font-weight:950;font-size:15px}.dow{font-size:9px;color:var(--muted);font-weight:900;text-transform:uppercase}.daybody{padding:9px}.daybody select{font-weight:900;font-size:13px}.times{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.timebox span{font-size:8px;color:var(--muted);font-weight:900;display:block;margin:0 0 3px 2px}.timebox input{font-size:15px;font-weight:800}.hours{margin-top:6px;color:#087f5b;font-weight:950;font-size:11px;min-height:15px}.daybody textarea{margin-top:6px;min-height:44px;font-size:11px;resize:none}
+.day-M .dayhead{background:var(--m)}.day-T .dayhead{background:var(--t)}.day-N .dayhead{background:var(--n)}.day-DS .dayhead,.day-DAS .dayhead{background:var(--ds)}.day-DF .dayhead{background:var(--df)}.day-VC .dayhead,.day-V .dayhead{background:var(--vc)}
+.month{margin-bottom:10px}
+.summary{padding:12px}.summary h2{font-size:15px;margin:0 0 8px}.sumrow{display:grid;grid-template-columns:1.3fr .8fr .8fr;gap:5px;border-bottom:1px solid #e7ebf0;padding:8px 2px;font-size:10px}.sumrow.head{font-size:8px;font-weight:950;color:var(--muted);text-transform:uppercase}.diffneg{background:#fff7e6}.diffpos{background:#ecfdf3}
+.bottom{position:fixed;z-index:30;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d9e1eb;box-shadow:0 -5px 22px #0b173018;padding:7px 7px calc(7px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr)}.bottom button{background:none;color:#526070;font-size:8px;padding:3px}.bottom b{display:block;font-size:19px;margin-bottom:2px}.bottom .add{color:var(--blue)}
+.modal{position:fixed;inset:0;background:#06142dcc;z-index:50;display:none;align-items:flex-end}.modal.show{display:flex}.sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:16px 14px calc(15px + env(safe-area-inset-bottom))}.sheet h2{font-size:17px;margin:0 0 12px}.sheetgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sheetactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+@media(min-width:700px){main{max-width:1000px}.days{display:grid;grid-template-columns:1fr 1fr;gap:6px}.day{margin:0}.monthbar{grid-column:1/-1}}
+@media print{
+      body{background:#fff;padding:0}
+      header,.bottom,.selector .full,button,.modal{display:none!important}
+      main{max-width:none;padding:0}
+      .card{box-shadow:none;break-inside:avoid}
+      .month{break-inside:avoid}
+      .days{display:grid!important;grid-template-columns:1fr 1fr;gap:5px}
+      .day{margin:0}
+      .daybody textarea{min-height:30px}
+    }</style>
+</head>
+<body>
+<header><div class="head"><div class="title"><div class="logo">GC</div><div><h1>Cuadrante GC · Móvil</h1><p>Introduce y consulta tus servicios</p></div></div><div style="display:flex;gap:6px"><button class="iconbtn" id="printBtn" title="Imprimir">🖨️</button><button class="iconbtn" id="saveBtn" title="Guardar">↥</button></div></div></header>
+
+<main>
+<section class="card">
+ <div class="selector">
+  <div><label>Año de servicio</label><select id="year"></select></div>
+  <div><label>Régimen / jornada</label><select id="regime"><option value="37.5">37,5 h</option><option value="40">40 h</option><option value="turnos">Turnos</option><option value="custom">Personalizada</option><option value="actividad">Actividad · validar descansos</option><option value="turnos_og">Turnos · validar referencia</option></select></div>
+  <div class="full"><label>Unidad / destino</label><input id="unit" placeholder="Opcional"></div>
+   <div class="full" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <div><label>Periodo de referencia</label><select id="refperiod"><option value="mensual">Mensual</option><option value="trimestral">Trimestral</option><option value="cuatrimestral">Cuatrimestral</option></select></div>
+    <div><label>Modo de control</label><select id="checkmode"><option value="estricto">Estricto</option><option value="informativo">Informativo</option></select></div>
+   </div>
+ </div>
+ <div class="info"><b>Importante:</b> el año de servicio es <b>febrero–enero</b>. Las semanas son <b>lunes–domingo</b> y se asignan al mes que contiene el <b>jueves</b>. Así, <b>31/08/2026 → septiembre 2026</b>.</div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:0 10px 10px">
+<button class="primary" onclick="clearYear()" style="font-size:10px;padding:9px">Borrar año</button>
+<button class="primary" onclick="exportCSV()" style="font-size:10px;padding:9px">Exportar CSV</button>
+<button class="primary" onclick="copySummary()" style="font-size:10px;padding:9px">Copiar resumen</button>
+</div>
+<div class="stats"><div class="stat"><span>HORAS</span><b id="hours">0:00</b><small>registradas</small></div><div class="stat"><span>SERVICIOS</span><b id="services">0</b><small>asignados</small></div><div class="stat"><span>NOCHES</span><b id="nights">0</b><small>N</small></div><div class="stat"><span>DESCANSOS</span><b id="rests">0</b><small>DS/DAS</small></div><div class="stat"><span>VC/V</span><b id="vac">0</b><small>días</small></div><div class="stat"><span>AVISOS</span><b id="alerts">0</b><small>revisar</small></div></div>
+</section>
+<section class="card" style="padding:10px">
+<div style="font-size:9px;font-weight:950;color:#6b7789;text-transform:uppercase;margin-bottom:7px">Códigos de servicio</div>
+<div style="display:flex;flex-wrap:wrap;gap:5px;font-size:9px">
+<span style="padding:5px 7px;background:#dbeafe;border-radius:8px">M Mañana</span>
+<span style="padding:5px 7px;background:#ffedd5;border-radius:8px">T Tarde</span>
+<span style="padding:5px 7px;background:#ede9fe;border-radius:8px">N Noche</span>
+<span style="padding:5px 7px;background:#dcfce7;border-radius:8px">DS/DAS Descanso</span>
+<span style="padding:5px 7px;background:#fee2e2;border-radius:8px">DF Festivo</span>
+<span style="padding:5px 7px;background:#fef3c7;border-radius:8px">VC/V Vacaciones</span>
+</div>
+</section>
+<section class="card" id="complianceCard" style="padding:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><h2 style="font-size:15px;margin:0">Control OG 11/2014</h2>
+        <small style="color:#6b7789">Comprobación automática del cuadrante</small></div>
+        <div id="complianceBadge" style="padding:7px 9px;border-radius:10px;font-size:9px;font-weight:950;background:#f1f5f9">SIN REVISAR</div>
+      </div>
+      <div id="complianceStats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:9px"></div>
+      <div id="alertsList" style="margin-top:8px;font-size:10px"></div>
+      <div style="margin-top:10px;padding-top:9px;border-top:1px solid #e7ebf0">
+        <div style="font-size:9px;font-weight:950;color:#6b7789;text-transform:uppercase;margin-bottom:6px">Secuencias a revisar</div>
+        <div id="sequenceList" style="font-size:10px"></div>
+      </div>
+      <div style="font-size:8px;color:#7b8797;margin-top:8px;line-height:1.35">
+        El programa marca incidencias para revisión. La aplicación de excepciones y su justificación dependen del régimen concreto, la planificación y las necesidades del servicio.
+      </div>
+    </section>
+<div id="calendar"></div>
+<section class="card summary"><h2>Resumen del año de servicio</h2><div class="sumrow head"><div>Mes</div><div>Horas</div><div>Ref.</div></div><div id="summary"></div></section>
+</main>
+
+<nav class="bottom"><button onclick="topScroll()"><b>⌂</b>Inicio</button><button onclick="chooseYear()"><b>📅</b>Año</button><button class="add" onclick="openModal()"><b>＋</b>Servicio</button><button onclick="document.getElementById('file').click()"><b>↧</b>Importar</button></nav>
+
+<div class="modal" id="modal"><div class="sheet"><h2>Nuevo servicio</h2><div class="sheetgrid"><div><label>Código</label><input id="nc" placeholder="GU"></div><div><label>Nombre</label><input id="nn" placeholder="Guardia"></div><div><label>Entrada</label><input id="ns" type="time"></div><div><label>Salida</label><input id="ne" type="time"></div></div><div class="sheetactions"><button class="primary" style="background:#edf2f7;color:#172033" onclick="closeModal()">Cancelar</button><button class="primary" onclick="addType()">Guardar</button></div></div></div>
+<input id="file" type="file" accept=".json" hidden>
+
+<script>
+const MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],DOW=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const BASE=[["M","Mañana","06:00","14:00"],["T","Tarde","14:00","22:00"],["N","Noche","22:00","06:00"],["DS","Descanso semanal","",""],["DAS","Descanso adicional","",""],["DF","Descanso festivo","",""],["VC","Vacaciones","",""],["V","Vacaciones","",""],["AP","Asuntos particulares","",""],["IND","Indispuesto","",""],["BJ","Baja","",""]];
+let types=load("gc_mobile_types",BASE.map(x=>({code:x[0],name:x[1],start:x[2],end:x[3]}))), data=load("gc_mobile_data",{}), prefs=load("gc_mobile_prefs",{year:2026,regime:"37.5",unit:"",refperiod:"mensual",checkmode:"estricto"});
+const year=document.getElementById("year"),regime=document.getElementById("regime"),unit=document.getElementById("unit"),refperiod=document.getElementById("refperiod"),checkmode=document.getElementById("checkmode");
+for(let y=2026;y<=2036;y++)year.add(new Option(y+"–"+String(y+1).slice(-2),y));
+year.value=prefs.year;regime.value=prefs.regime;unit.value=prefs.unit;refperiod.value=prefs.refperiod||"mensual";checkmode.value=prefs.checkmode||"estricto";
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function persist(){prefs={year:+year.value,regime:regime.value,unit:unit.value,refperiod:refperiod.value,checkmode:checkmode.value};try{localStorage.setItem("gc_mobile_types",JSON.stringify(types));localStorage.setItem("gc_mobile_data",JSON.stringify(data));localStorage.setItem("gc_mobile_prefs",JSON.stringify(prefs))}catch(e){}}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function monday(d){let x=new Date(d),n=(x.getDay()+6)%7;x.setDate(x.getDate()-n);return x}
+function sunday(d){let x=monday(d);x.setDate(x.getDate()+6);return x}
+function months(y){let a=[];for(let i=0;i<12;i++){let rm=(1+i)%12,ry=rm===0?y+1:y,f=new Date(ry,rm,1),l=new Date(ry,rm+1,0),ft=new Date(f),lt=new Date(l);while(ft.getDay()!=4)ft.setDate(ft.getDate()+1);while(lt.getDay()!=4)lt.setDate(lt.getDate()-1);let s=monday(ft),e=sunday(lt);a.push({name:MONTHS[rm],year:ry,start:s,end:e,weeks:Math.round((e-s)/604800000)+1})}return a}
+function rec(d){return (data[year.value]||{})[iso(d)]||{}}
+function typ(c){return types.find(x=>x.code===c)||{code:c,name:c,start:"",end:""}}
+function mins(t){if(!t)return null;let p=t.split(":").map(Number);return p[0]*60+p[1]}
+function dur(r){if(!r.start||!r.end)return 0;let a=mins(r.start),b=mins(r.end);if(b<=a)b+=1440;return(b-a)/60}
+function fh(h){let a=Math.floor(h),m=Math.round((h-a)*60);if(m==60){a++;m=0}return a+":"+String(m).padStart(2,"0")}
+function fd(d){return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")}
+function options(v){return types.map(t=>`<option value="${t.code}" ${t.code===v?"selected":""}>${t.code} — ${t.name}</option>`).join("")}
+function put(d,r){if(!data[year.value])data[year.value]={};data[year.value][iso(d)]=r;persist();render()}
+function render(){
+ persist();let cal=document.getElementById("calendar");cal.innerHTML="";let total=0,services=0,nights=0,rests=0,vac=0;
+ months(+year.value).forEach(m=>{
+  let mh=0;for(let i=0;i<m.weeks*7;i++){let d=new Date(m.start);d.setDate(d.getDate()+i);mh+=dur(rec(d))}
+  let sec=document.createElement("section");sec.className="card month";sec.innerHTML=`<div class="monthbar"><div><strong>${m.name.toUpperCase()} ${m.year}</strong><small>${fd(m.start)} – ${fd(m.end)} · ${m.weeks} semanas</small></div><div class="mh">${fh(mh)} h</div></div><div class="days"></div>`;
+  let days=sec.querySelector(".days");
+  for(let i=0;i<m.weeks*7;i++){let d=new Date(m.start);d.setDate(d.getDate()+i),r=rec(d),t=typ(r.code||""),h=dur(r);total+=h;if(r.code)services++;if(r.code==="N")nights++;if(["DS","DAS"].includes(r.code))rests++;if(["VC","V"].includes(r.code))vac++;
+   let el=document.createElement("article");el.className="day "+(r.code?"day-"+r.code:"");el.innerHTML=`<div class="dayhead"><div><span class="date">${d.getDate()} ${MONTHS[d.getMonth()].slice(0,3)}</span><div class="dow">${DOW[d.getDay()]}</div></div><div style="font-size:9px;color:#7b8797">${fd(d)}</div></div><div class="daybody"><select><option value="">— Sin servicio —</option>${options(r.code||"")}</select><div class="times"><div class="timebox"><span>ENTRADA</span><input class="s" type="time" value="${r.start||t.start||""}"></div><div class="timebox"><span>SALIDA</span><input class="e" type="time" value="${r.end||t.end||""}"></div></div><div class="hours">${h?fh(h)+" h":""}</div><textarea placeholder="Observaciones">${(r.note||"").replace(/</g,"&lt;")}</textarea></div>`;
+   let sel=el.querySelector("select"),s=el.querySelector(".s"),e=el.querySelector(".e"),n=el.querySelector("textarea");function update(){let c=sel.value,q=typ(c);put(d,{code:c,start:s.value||q.start,end:e.value||q.end,note:n.value})}sel.onchange=update;s.onchange=update;e.onchange=update;n.onchange=update;days.appendChild(el)
+  }cal.appendChild(sec)
+ });
+ document.getElementById("hours").textContent=fh(total);document.getElementById("services").textContent=services;document.getElementById("nights").textContent=nights;document.getElementById("rests").textContent=rests;document.getElementById("vac").textContent=vac;document.getElementById("alerts").textContent="—";summary()
+}
+function summary(){let x="";months(+year.value).forEach(m=>{let h=0;for(let i=0;i<m.weeks*7;i++){let d=new Date(m.start);d.setDate(d.getDate()+i);h+=dur(rec(d))}let ref=regime.value==="turnos"?"—":fh(m.weeks*(regime.value==="custom"?37.5:+regime.value));x+=`<div class="sumrow"><div><b>${m.name}</b><br><small>${m.weeks} sem.</small></div><div>${fh(h)}</div><div>${ref}</div></div>`});document.getElementById("summary").innerHTML=x}
+function topScroll(){scrollTo({top:0,behavior:"smooth"})}function chooseYear(){document.getElementById("year").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>year.focus(),350)}
+function openModal(){document.getElementById("modal").classList.add("show")}function closeModal(){document.getElementById("modal").classList.remove("show")}
+function addType(){let c=document.getElementById("nc").value.trim().toUpperCase();if(!c)return alert("Escribe un código.");if(types.some(x=>x.code===c))return alert("Ese código ya existe.");types.push({code:c,name:document.getElementById("nn").value.trim()||c,start:document.getElementById("ns").value,end:document.getElementById("ne").value});["nc","nn","ns","ne"].forEach(id=>document.getElementById(id).value="");closeModal();persist();render()}
+document.getElementById("saveBtn").onclick=()=>{persist();let blob=new Blob([JSON.stringify({version:2,prefs,types,data},null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Cuadrante_GC_Movil_backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+document.getElementById("file").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);data=x.data||{};types=x.types||types;prefs=x.prefs||prefs;year.value=prefs.year||2026;regime.value=prefs.regime||"37.5";unit.value=prefs.unit||"";persist();render();alert("Cuadrante recuperado correctamente.")}catch(_){alert("El archivo no es válido.")}};r.readAsText(f)}
+
+function clearYear(){
+  if(!confirm("¿Borrar todos los servicios del año seleccionado?")) return;
+  delete data[year.value]; persist(); render();
+}
+function exportCSV(){
+  let rows=[["Fecha","Día","Código","Servicio","Entrada","Salida","Horas","Observaciones"]];
+  months(+year.value).forEach(m=>{
+    for(let i=0;i<m.weeks*7;i++){
+      let d=new Date(m.start);d.setDate(d.getDate()+i);
+      let r=rec(d),t=typ(r.code||"");
+      rows.push([iso(d),DOW[d.getDay()],r.code||"",t.name||"",r.start||t.start||"",r.end||t.end||"",dur(r).toFixed(2),r.note||""]);
+    }
+  });
+  let csv=rows.map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\n");
+  let blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  let a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=`Cuadrante_GC_${year.value}_${String(+year.value+1).slice(-2)}.csv`;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function copySummary(){
+  let text=`CUADRANTE GC ${year.value}–${String(+year.value+1).slice(-2)}\nUnidad: ${unit.value||"—"}\n\n`;
+  months(+year.value).forEach(m=>{
+    let h=0;
+    for(let i=0;i<m.weeks*7;i++){let d=new Date(m.start);d.setDate(d.getDate()+i);h+=dur(rec(d))}
+    text+=`${m.name} ${m.year}: ${fh(h)} h\n`;
+  });
+  navigator.clipboard?.writeText(text).then(()=>alert("Resumen copiado."),()=>alert(text));
+}
+document.getElementById("printBtn").onclick=()=>window.print();
+
+
+
+function serviceRecords(){
+  let arr=[];
+  months(+year.value).forEach(m=>{
+    for(let i=0;i<m.weeks*7;i++){
+      let d=new Date(m.start);d.setDate(d.getDate()+i);
+      let r=rec(d);
+      if(r.code && r.start && r.end) arr.push({d:new Date(d),r,t:typ(r.code),h:dur(r)});
+    }
+  });
+  return arr.sort((a,b)=>a.d-b.d);
+}
+function endDate(x){
+  let e=new Date(x.d), sm=mins(x.r.start), em=mins(x.r.end);
+  e.setHours(Math.floor(em/60),em%60,0,0);
+  if(em<=sm)e.setDate(e.getDate()+1);
+  return e;
+}
+function startDate(x){
+  let s=new Date(x.d), sm=mins(x.r.start);
+  s.setHours(Math.floor(sm/60),sm%60,0,0);
+  return s;
+}
+function gapHours(a,b){return (startDate(b)-endDate(a))/3600000}
+function sequenceText(a,i){
+  let p=a[i-1],c=a[i];
+  return `${fd(p.d)} ${p.r.code} ${p.r.start}-${p.r.end} → ${fd(c.d)} ${c.r.code} ${c.r.start}-${c.r.end}`;
+}
+function validateOG(){
+  let a=serviceRecords(), issues=[], warnings=[], sequences=[];
+  let short11=0, short8=0, postNight=0, over8=0;
+  for(let i=1;i<a.length;i++){
+    let p=a[i-1], c=a[i], gap=gapHours(p,c);
+    if(gap<8){
+      short8++; issues.push(`⛔ ${fd(c.d)}: solo ${gap.toFixed(1)} h entre servicios. Revisar inmediatamente.`);
+    } else if(gap<11){
+      short11++; warnings.push(`⚠️ ${fd(c.d)}: ${gap.toFixed(1)} h entre servicios; revisar la excepción/compensación aplicable.`);
+    }
+    if(p.r.code==="N"){
+      postNight++;
+      if(gap<12) warnings.push(`🌙 ${fd(c.d)}: salida de Noche seguida de ${gap.toFixed(1)} h de descanso; revisar el régimen específico.`);
+    }
+    if(p.r.code==="N" && c.r.code==="M"){
+      sequences.push(`🌙 N → M: ${sequenceText(a,i)}`);
+    }
+    if(p.r.code==="T" && c.r.code==="M"){
+      sequences.push(`🔄 T → M: ${sequenceText(a,i)}`);
+    }
+    if(p.r.code==="N" && c.r.code==="T"){
+      sequences.push(`🔄 N → T: ${sequenceText(a,i)}`);
+    }
+  }
+  a.forEach(x=>{
+    if(x.h>8){
+      over8++;
+      warnings.push(`⚠️ ${fd(x.d)}: servicio de ${fh(x.h)}; el horario general no debe exceder 8 h salvo las circunstancias previstas.`);
+    }
+  });
+
+  // Check each Monday-Sunday work week for unusually dense service.
+  let weekMap={};
+  a.forEach(x=>{
+    let m=monday(x.d), k=iso(m);
+    (weekMap[k] ||= []).push(x);
+  });
+  Object.entries(weekMap).forEach(([k,arr])=>{
+    if(arr.length>=7) warnings.push(`⚠️ Semana desde ${fd(new Date(k))}: 7 servicios registrados; revisar descanso semanal y planificación.`);
+    if(arr.length>=6) warnings.push(`ℹ️ Semana desde ${fd(new Date(k))}: ${arr.length} servicios registrados; revisar la distribución.`);
+  });
+
+  // Monthly reference information, not a legal pass/fail calculation.
+  let periods=[];
+  months(+year.value).forEach(m=>{
+    let h=0,n=0,s=0;
+    for(let i=0;i<m.weeks*7;i++){
+      let d=new Date(m.start);d.setDate(d.getDate()+i),r=rec(d);
+      h+=dur(r); if(r.code)n++; if(r.code==="N")s++;
+    }
+    periods.push({name:`${m.name} ${m.year}`,h,n,s});
+  });
+
+  let total=a.reduce((s,x)=>s+x.h,0);
+  let stats=[
+    ["Servicios con horario",a.length],
+    ["Horas registradas",fh(total)],
+    ["Descansos <11 h",short11],
+    ["Situaciones <8 h",short8],
+    ["Servicios >8 h",over8],
+    ["Secuencias sensibles",sequences.length]
+  ];
+  document.getElementById("complianceStats").innerHTML=stats.map(x=>`<div style="background:#f8fafc;border:1px solid #e5eaf0;border-radius:10px;padding:8px"><span style="font-size:8px;color:#6b7789;font-weight:900">${x[0]}</span><b style="display:block;font-size:15px;margin-top:2px">${x[1]}</b></div>`).join("");
+
+  let badge=document.getElementById("complianceBadge");
+  let fail=short8>0;
+  badge.textContent=fail?"REVISAR":(warnings.length?"ATENCIÓN":"OK");
+  badge.style.background=fail?"#fee2e2":(warnings.length?"#fef3c7":"#dcfce7");
+  badge.style.color=fail?"#991b1b":(warnings.length?"#92400e":"#166534");
+
+  let all=[...issues,...warnings];
+  document.getElementById("alertsList").innerHTML=all.length
+    ? all.slice(0,35).map(x=>`<div style="padding:6px 7px;border-bottom:1px solid #edf0f4">${x}</div>`).join("")+(all.length>35?`<div style="padding:7px;font-weight:900">+ ${all.length-35} avisos más</div>`:"")
+    : '<div style="padding:8px;background:#ecfdf3;border-radius:9px;color:#166534;font-weight:900">No hay incidencias con las comprobaciones activadas.</div>';
+
+  document.getElementById("sequenceList").innerHTML=sequences.length
+    ? sequences.slice(0,20).map(x=>`<div style="padding:6px 7px;background:#fff7ed;border-radius:8px;margin:4px 0">${x}</div>`).join("")
+    : '<div style="padding:7px;background:#f8fafc;border-radius:8px;color:#6b7789">No se han detectado las secuencias N→M, T→M o N→T en los servicios introducidos.</div>';
+}
+const oldRender=render;
+render=function(){oldRender();setTimeout(validateOG,0)}
+
+const oldRender=render;
+render=function(){oldRender();setTimeout(validateOG,0)}
+
+year.onchange=render;regime.onchange=render;unit.onchange=persist;refperiod.onchange=render;checkmode.onchange=render;render();
+</script>
+</body>
+</html>
